@@ -7,14 +7,14 @@ from pydantic import BaseModel, Field
 
 app = FastAPI(
     title="Diabetes Prediction API",
-    description="API dự đoán nguy cơ mắc bệnh tiểu đường sử dụng Machine Learning",
+    description="API dự đoán nguy cơ mắc bệnh tiểu đường sử dụng KNN (3 thuộc tính)",
     version="1.0.0"
 )
 
 # Cấu hình CORS cho phép Vercel và local gọi tới
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Trong thực tế có thể thay "*" bằng domain Vercel cụ thể
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -30,33 +30,27 @@ except Exception as e:
     model = None
     print(f"Lỗi khi load model: {e}")
 
-# Schema định nghĩa và validate dữ liệu đầu vào
+# Schema chỉ yêu cầu 3 thuộc tính: Glucose, BMI, Age
 class DiabetesData(BaseModel):
-    Pregnancies: float = Field(..., example=1, description="Số lần mang thai")
     Glucose: float = Field(..., example=120, description="Nồng độ Glucose (mg/dL)")
-    BloodPressure: float = Field(..., example=70, description="Huyết áp tâm trương (mmHg)")
-    SkinThickness: float = Field(..., example=20, description="Độ dày nếp gấp da (mm)")
-    Insulin: float = Field(..., example=80, description="Chỉ số Insulin (mu U/ml)")
     BMI: float = Field(..., example=25.0, description="Chỉ số khối cơ thể BMI")
-    DiabetesPedigreeFunction: float = Field(..., example=0.5, description="Chỉ số di truyền tiểu đường")
     Age: float = Field(..., example=33, description="Tuổi")
 
 @app.get("/")
 def health_check():
     return {
         "status": "healthy",
-        "message": "FastAPI Backend cho Dự Đoán Tiểu Đường đang hoạt động!",
+        "message": "FastAPI Backend (3 thuộc tính) đang hoạt động!",
         "model_loaded": model is not None
     }
 
-# main.py
 @app.post("/predict")
 def predict(data: DiabetesData):
     if model is None:
         raise HTTPException(status_code=500, detail="Mô hình ML chưa được load thành công trên Server.")
     
     try:
-        # Chỉ truyền 3 thuộc tính đúng theo mô hình đã train: Glucose, BMI, Age
+        # Chuẩn bị dữ liệu đúng 3 thuộc tính: Glucose, BMI, Age
         features = np.array([[
             data.Glucose,
             data.BMI,
