@@ -49,21 +49,17 @@ def health_check():
         "model_loaded": model is not None
     }
 
+# main.py
 @app.post("/predict")
 def predict(data: DiabetesData):
     if model is None:
         raise HTTPException(status_code=500, detail="Mô hình ML chưa được load thành công trên Server.")
     
     try:
-        # Chuẩn bị dữ liệu đầu vào theo đúng thứ tự 8 thuộc tính
+        # Chỉ truyền 3 thuộc tính đúng theo mô hình đã train: Glucose, BMI, Age
         features = np.array([[
-            data.Pregnancies,
             data.Glucose,
-            data.BloodPressure,
-            data.SkinThickness,
-            data.Insulin,
             data.BMI,
-            data.DiabetesPedigreeFunction,
             data.Age
         ]])
 
